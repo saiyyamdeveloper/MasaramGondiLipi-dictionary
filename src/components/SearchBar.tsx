@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { GondiKeyboard } from "@/components/GondiKeyboard";
+import { MgboardPanel } from "@/components/MgboardPanel";
 
 export type SearchLang = "all" | "hindi" | "english" | "gondi";
 
@@ -22,6 +22,7 @@ export function SearchBar({
   const [lang, setLang] = useState<SearchLang>(initialLang);
   const [keys, setKeys] = useState(false);
   const router = useRouter();
+  const onBoard = useCallback((next: string) => setQ(next), []);
 
   function go(e?: FormEvent) {
     e?.preventDefault();
@@ -100,11 +101,7 @@ export function SearchBar({
         </div>
       </form>
 
-      {keys && (
-        <div className="mt-3">
-          <GondiKeyboard value={q} onChange={setQ} />
-        </div>
-      )}
+      {keys && <MgboardPanel value={q} onChange={onBoard} />}
     </div>
   );
 }
