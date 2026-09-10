@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { GondiKeyboard } from "@/components/GondiKeyboard";
+import { MgboardPanel } from "@/components/MgboardPanel";
 
-/**
- * On-screen Masaram Gondi keyboard for the converter input.
- * Reuses the existing GondiKeyboard component + KEYBOARD_LAYOUT —
- * the single source of truth for key mappings.
- */
+/** Mgboard types into the converter input. */
 export function ConverterKeyboard({
   value,
   onChange,
@@ -16,8 +12,8 @@ export function ConverterKeyboard({
   onChange: (next: string) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-earth-500/10 bg-cream-100/70 p-3">
-      <GondiKeyboard value={value} onChange={onChange} />
+    <div>
+      <MgboardPanel value={value} onChange={onChange} />
       <p className="mt-2 text-right">
         <Link
           href="/keyboard"
