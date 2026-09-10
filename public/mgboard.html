@@ -3267,11 +3267,54 @@ function makeBackspaceKey(opts){
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'key danger' + (opts.cls ? ' ' + opts.cls : '');
+  b.setAttribute('aria-label', 'Backspace');
   const g = document.createElement('span');
   g.className = 'glyph';
   g.innerHTML = BACKSPACE_SVG;
   b.appendChild(g);
-  attachKey(b, {tap: onDelete});
+
+  // Gboard-style: tap deletes one; hold (~400ms) then repeat until release.
+  const REPEAT_DELAY = 400;
+  const REPEAT_MS = 70;
+  let delayTimer = null, repeatTimer = null, usingTouch = false;
+  const stopRepeat = () => {
+    if (delayTimer) { clearTimeout(delayTimer); delayTimer = null; }
+    if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+    b.classList.remove('pressed');
+  };
+  const startRepeat = () => {
+    stopRepeat();
+    b.classList.add('pressed');
+    if (typeof hapticTap === 'function') hapticTap();
+    onDelete();
+    delayTimer = setTimeout(() => {
+      repeatTimer = setInterval(onDelete, REPEAT_MS);
+    }, REPEAT_DELAY);
+  };
+
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('touchstart', e => {
+    usingTouch = true;
+    e.preventDefault();
+    startRepeat();
+  }, {passive: false});
+  b.addEventListener('touchend', e => {
+    if (!usingTouch) return;
+    e.preventDefault();
+    usingTouch = false;
+    stopRepeat();
+  }, {passive: false});
+  b.addEventListener('touchcancel', () => { usingTouch = false; stopRepeat(); });
+  b.addEventListener('pointerdown', e => {
+    if (usingTouch || e.pointerType === 'touch') return;
+    e.preventDefault();
+    if (b.setPointerCapture) { try { b.setPointerCapture(e.pointerId); } catch (err) {} }
+    startRepeat();
+  });
+  const up = () => { if (usingTouch) return; stopRepeat(); };
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', up);
+  b.addEventListener('lostpointercapture', up);
   return b;
 }
 
