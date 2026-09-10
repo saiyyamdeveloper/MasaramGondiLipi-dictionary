@@ -14,7 +14,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { GondiKeyboard } from "@/components/GondiKeyboard";
 import { devanagariToMasaram } from "@/lib/mapping/masaram";
 import { romanizeDevanagari, toTitleRoman } from "@/lib/mapping/romanize";
 
@@ -595,7 +594,6 @@ export function ContributeForm() {
             placeholder="तल्ला"
             className={`${inputCls} font-deva`}
           />
-          <GondiKeyboard value={f.gondi_pronunciation} onChange={(v) => set("gondi_pronunciation", v)} lockMode="devanagari" className="mt-2" />
         </Field>
 
         <div className="grid gap-5 md:grid-cols-2">
