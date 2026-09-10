@@ -1908,22 +1908,33 @@ h1 {
   }
 }
 
-/* Dictionary embed: only the keyboard, talk to parent search bar */
+/* Dictionary embed: keyboard only, size to content (no leftover canvas). */
+html.embed {
+  color-scheme: dark;
+  background: var(--panel) !important;
+}
 html.embed, html.embed body {
   height: auto !important;
   min-height: 0 !important;
-  overflow: visible !important;
-  background: transparent !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  background: var(--panel) !important;
   padding: 0 !important;
+  margin: 0 !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
 }
 html.embed .header-area,
 html.embed .outbox { display: none !important; }
 html.embed .wrap {
   height: auto !important;
+  min-height: 0 !important;
   max-width: none !important;
-  overflow: visible !important;
+  overflow: hidden !important;
+  justify-content: flex-start !important;
 }
 html.embed .kbToolbarRow { border-radius: 12px 12px 0 0; }
+html.embed .kb { border-radius: 0 0 12px 12px; }
 
 </style>
 </head>
@@ -5474,6 +5485,9 @@ function render(){
   updateUndoRedoPillsUI(); // [FIX] kbMode badalte hi Undo/Redo label bhi sync ho (Hindi localization)
   if (document.documentElement.classList.contains('embed') && window.parent !== window) {
     window.parent.postMessage({ type: 'mgboard-text', text: output }, location.origin);
+    var wrapEl = document.querySelector('.wrap');
+    var h = wrapEl ? Math.ceil(wrapEl.getBoundingClientRect().height) : document.body.scrollHeight;
+    window.parent.postMessage({ type: 'mgboard-height', height: h }, location.origin);
   }
 }
 
@@ -5511,6 +5525,20 @@ window.addEventListener('message', function (ev) {
   state.cursorPos = null;
   if (typeof render === 'function') render();
 });
+(function () {
+  if (!document.documentElement.classList.contains('embed') || window.parent === window) return;
+  function report() {
+    var wrapEl = document.querySelector('.wrap');
+    var h = wrapEl ? Math.ceil(wrapEl.getBoundingClientRect().height) : document.body.scrollHeight;
+    window.parent.postMessage({ type: 'mgboard-height', height: h }, location.origin);
+  }
+  report();
+  if (window.ResizeObserver) {
+    var wrapEl = document.querySelector('.wrap');
+    if (wrapEl) new ResizeObserver(report).observe(wrapEl);
+  }
+  window.addEventListener('resize', report);
+})();
 </script>
 
 

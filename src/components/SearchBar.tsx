@@ -53,6 +53,7 @@ export function SearchBar({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             autoFocus={autoFocus}
+            inputMode={keys ? "none" : undefined}
             placeholder="Type in Hindi, English or Gondi..."
             aria-label="Search dictionary — Type in Hindi, English or Gondi"
             className={`w-full rounded-xl bg-transparent pl-10 pr-3 text-ink-800 outline-none placeholder:text-ink-700/45 focus:ring-2 focus:ring-terracotta-500/40 ${
@@ -81,7 +82,10 @@ export function SearchBar({
 
           <button
             type="button"
-            onClick={() => setKeys((v) => !v)}
+            onClick={(e) => {
+              (e.currentTarget.form?.querySelector("input") as HTMLInputElement | null)?.blur();
+              setKeys((v) => !v);
+            }}
             aria-label="Masaram Gondi कीबोर्ड खोलें"
             aria-expanded={keys}
             className="rounded-xl px-3 py-2 text-lg text-forest-600 hover:bg-cream-200"

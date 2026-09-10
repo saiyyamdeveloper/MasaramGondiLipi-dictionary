@@ -62,6 +62,10 @@ export function ConverterInput({
         dir="ltr"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        inputMode={keyboardOpen ? "none" : undefined}
+        onFocus={() => {
+          if (keyboardOpen) inputRef?.current?.blur();
+        }}
         placeholder={
           toGondi ? "यहाँ लिखें या paste करें… नमस्ते भारत" : "यहाँ मसराम गोंडी अक्षर लिखें या paste करें…"
         }
@@ -81,7 +85,10 @@ export function ConverterInput({
         </button>
         <button
           type="button"
-          onClick={onToggleKeyboard}
+          onClick={() => {
+            inputRef?.current?.blur();
+            onToggleKeyboard();
+          }}
           aria-expanded={keyboardOpen}
           aria-controls="converter-keyboard"
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-forest-600/25 px-3.5 py-2 text-sm font-medium text-forest-600 hover:bg-forest-600/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-600"
